@@ -1,6 +1,8 @@
 """Module to define the ontology for protein interactions and homology."""
 
-from owlready2 import (
+from typing import ClassVar
+
+from owlready2 import (  # type: ignore[import-untyped]
     AllDisjoint,
     AsymmetricProperty,
     ConstrainedDatatype,
@@ -12,16 +14,9 @@ from owlready2 import (
     ObjectProperty,
     SymmetricProperty,
     Thing,
-    declare_datatype,
     get_ontology,
 )
 
-
-class XsdFloat(float):
-    pass
-
-
-declare_datatype(XsdFloat, "http://www.w3.org/2001/XMLSchema#float", XsdFloat, str)
 protein_ontology = get_ontology("http://example.org/protein_homology_network.owl")
 
 with protein_ontology:
@@ -47,19 +42,17 @@ with protein_ontology:
     # Data properties
     # ----------------------------------------
     class InteractionType(DataProperty, FunctionalProperty):
-        domain = [InteractionCharacteristics]
-        range = [str]
+        domain: ClassVar = [InteractionCharacteristics]
+        range: ClassVar = [str]
 
     class ConfidenceScore(DataProperty, FunctionalProperty):
-        domain = [InteractionCharacteristics]
-        range = [
-            ConstrainedDatatype(
-                XsdFloat, min_inclusive=XsdFloat(0.0), max_inclusive=XsdFloat(1.0)
-            )
+        domain: ClassVar = [InteractionCharacteristics]
+        range: ClassVar = [
+            ConstrainedDatatype(float, min_inclusive=0.0, max_inclusive=1.0)
         ]
 
     class Bitscore(DataProperty, FunctionalProperty):
-        range = [XsdFloat]
+        range: ClassVar = [float]
 
     # ----------------------------------------
     # Object properties
@@ -90,40 +83,40 @@ with protein_ontology:
         pass
 
     class inHomology(ObjectProperty, AsymmetricProperty, IrreflexiveProperty):
-        domain = [Protein]
-        range = [Homology]
+        domain: ClassVar = [Protein]
+        range: ClassVar = [Homology]
         inverse_property = hasHomologProtein
 
     class inInteraction(ObjectProperty, AsymmetricProperty, IrreflexiveProperty):
-        domain = [Protein]
-        range = [Interaction]
+        domain: ClassVar = [Protein]
+        range: ClassVar = [Interaction]
         inverse_property = involvesProtein
 
     class hasCharacteristics(ObjectProperty, AsymmetricProperty, IrreflexiveProperty):
-        domain = [Interaction]
-        range = [InteractionCharacteristics]
+        domain: ClassVar = [Interaction]
+        range: ClassVar = [InteractionCharacteristics]
 
     class hostedBy(
         ObjectProperty, AsymmetricProperty, FunctionalProperty, IrreflexiveProperty
     ):
-        domain = [Protein]
-        range = [Organism]
+        domain: ClassVar = [Protein]
+        range: ClassVar = [Organism]
         inverse_property = hostsProtein
 
     # ----------------------------------------
     # Inferred properties with additional rules for reasoner
     # ----------------------------------------
     class inconsistentInteraction(ObjectProperty, FunctionalProperty):
-        domain = [Protein]
-        range = [Protein]
+        domain: ClassVar = [Protein]
+        range: ClassVar = [Protein]
 
     class inferredInteraction(ObjectProperty, FunctionalProperty, SymmetricProperty):
-        domain = [Protein]
-        range = [Protein]
+        domain: ClassVar = [Protein]
+        range: ClassVar = [Protein]
 
     class isSimilarHomology(ObjectProperty, FunctionalProperty, SymmetricProperty):
-        domain = [Protein]
-        range = [Protein]
+        domain: ClassVar = [Protein]
+        range: ClassVar = [Protein]
 
     # ----------------------------------------
     # Semantic rules for reasoning
@@ -157,7 +150,7 @@ with protein_ontology:
 
 
 AllDisjoint([Homology, Interaction, InteractionCharacteristics, Organism, Protein])
-protein_ontology.save(file="protein_homology_network.owl", format="rdfxml")
+protein_ontology.save(file="ppi_ontology_template.owl", format="rdfxml")
 
 
 if __name__ == "__main__":
@@ -202,8 +195,8 @@ if __name__ == "__main__":
         bace1_mouse.inHomology = [bace1_homology]
         bace1_mouse.inInteraction = [app_bace1_interaction_mouse]
 
-        app_homology.Bitscore = XsdFloat(0.9)
-        bace1_homology.Bitscore = XsdFloat(0.9)
+        app_homology.Bitscore = 0.9
+        bace1_homology.Bitscore = 0.9
 
         app_bace1_interaction_human.hasCharacteristics = [
             app_bace1_characteristics_human
@@ -213,9 +206,9 @@ if __name__ == "__main__":
         ]
 
         app_bace1_characteristics_human.InteractionType = "pos"
-        app_bace1_characteristics_human.ConfidenceScore = XsdFloat(0.50)
+        app_bace1_characteristics_human.ConfidenceScore = 0.5
         app_bace1_characteristics_mouse.InteractionType = "pos"
-        app_bace1_characteristics_mouse.ConfidenceScore = XsdFloat(0.95)
+        app_bace1_characteristics_mouse.ConfidenceScore = 0.95
 
     AllDifferent(list(protein_ontology.individuals()))
 
