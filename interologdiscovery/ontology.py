@@ -1,0 +1,241 @@
+"""Module to define the ontology for protein interactions and homology."""
+
+from owlready2 import (
+    AllDisjoint,
+    AsymmetricProperty,
+    ConstrainedDatatype,
+    DataProperty,
+    FunctionalProperty,
+    Imp,
+    InverseFunctionalProperty,
+    IrreflexiveProperty,
+    ObjectProperty,
+    SymmetricProperty,
+    Thing,
+    declare_datatype,
+    get_ontology,
+)
+
+
+class XsdFloat(float):
+    pass
+
+
+declare_datatype(XsdFloat, "http://www.w3.org/2001/XMLSchema#float", XsdFloat, str)
+protein_ontology = get_ontology("http://example.org/protein_homology_network.owl")
+
+with protein_ontology:
+    # ----------------------------------------
+    # Classes
+    # ----------------------------------------
+    class Homology(Thing):
+        pass
+
+    class Interaction(Thing):
+        pass
+
+    class InteractionCharacteristics(Thing):
+        pass
+
+    class Organism(Thing):
+        pass
+
+    class Protein(Thing):
+        pass
+
+    # ----------------------------------------
+    # Data properties
+    # ----------------------------------------
+    class InteractionType(DataProperty, FunctionalProperty):
+        domain = [InteractionCharacteristics]
+        range = [str]
+
+    class ConfidenceScore(DataProperty, FunctionalProperty):
+        domain = [InteractionCharacteristics]
+        range = [
+            ConstrainedDatatype(
+                XsdFloat, min_inclusive=XsdFloat(0.0), max_inclusive=XsdFloat(1.0)
+            )
+        ]
+
+    class Bitscore(DataProperty, FunctionalProperty):
+        range = [XsdFloat]
+
+    # ----------------------------------------
+    # Object properties
+    # ----------------------------------------
+    # Inverse properties are defined to allow reasoning in both directions.
+    class hasHomologProtein(
+        ObjectProperty,
+        InverseFunctionalProperty,
+        AsymmetricProperty,
+        IrreflexiveProperty,
+    ):
+        pass
+
+    class involvesProtein(
+        ObjectProperty,
+        InverseFunctionalProperty,
+        AsymmetricProperty,
+        IrreflexiveProperty,
+    ):
+        pass
+
+    class hostsProtein(
+        ObjectProperty,
+        InverseFunctionalProperty,
+        AsymmetricProperty,
+        IrreflexiveProperty,
+    ):
+        pass
+
+    class inHomology(ObjectProperty, AsymmetricProperty, IrreflexiveProperty):
+        domain = [Protein]
+        range = [Homology]
+        inverse_property = hasHomologProtein
+
+    class inInteraction(ObjectProperty, AsymmetricProperty, IrreflexiveProperty):
+        domain = [Protein]
+        range = [Interaction]
+        inverse_property = involvesProtein
+
+    class hasCharacteristics(ObjectProperty, AsymmetricProperty, IrreflexiveProperty):
+        domain = [Interaction]
+        range = [InteractionCharacteristics]
+
+    class hostedBy(
+        ObjectProperty, AsymmetricProperty, FunctionalProperty, IrreflexiveProperty
+    ):
+        domain = [Protein]
+        range = [Organism]
+        inverse_property = hostsProtein
+
+    # ----------------------------------------
+    # Inferred properties with additional rules for reasoner
+    # ----------------------------------------
+    class inconsistentInteraction(ObjectProperty, FunctionalProperty):
+        domain = [Protein]
+        range = [Protein]
+
+    class inferredInteraction(ObjectProperty, FunctionalProperty, SymmetricProperty):
+        domain = [Protein]
+        range = [Protein]
+
+    class isSimilarHomology(ObjectProperty, FunctionalProperty, SymmetricProperty):
+        domain = [Protein]
+        range = [Protein]
+
+    # ----------------------------------------
+    # Semantic rules for reasoning
+    # ----------------------------------------
+    inconsistent_interaction_rule = Imp()
+    inconsistent_interaction_rule.set_as_rule(
+        "Protein(?py), Protein(?pyi), DifferentFrom(?py, ?pyi), inferredInteraction(?py, ?pyi), "
+        "Interaction(?iy), inInteraction(?py, ?iy), inInteraction(?pyi, ?iy), "
+        "hasCharacteristics(?iy, ?cy), ConfidenceScore(?cy, ?confscore), lessThan(?confscore, 0.6) "
+        "-> inconsistentInteraction(?py, ?pyi)"
+    )
+
+    inferred_interaction_rule = Imp()
+    inferred_interaction_rule.set_as_rule(
+        "Protein(?px), Protein(?py), Protein(?pxi), Protein(?pyi), "
+        "DifferentFrom(?px, ?py), DifferentFrom(?px, ?pyi), DifferentFrom(?pxi, ?py), "
+        "DifferentFrom(?px, ?pxi), DifferentFrom(?pyi, ?py), DifferentFrom(?pxi, ?pyi), "
+        "isSimilarHomology(?px, ?py), isSimilarHomology(?pxi, ?pyi), "
+        "Interaction(?ix), inInteraction(?px, ?ix), inInteraction(?pxi, ?ix), "
+        "hasCharacteristics(?ix, ?cx), ConfidenceScore(?cx, ?confscore), greaterThanOrEqual(?confscore, 0.9) "
+        "-> inferredInteraction(?py, ?pyi)"
+    )
+
+    similar_homology_rule = Imp()
+    similar_homology_rule.set_as_rule(
+        "Protein(?px), Protein(?py), DifferentFrom(?px, ?py), "
+        "Homology(?h), inHomology(?px, ?h), inHomology(?py, ?h), "
+        "Bitscore(?h, ?bitscore), greaterThanOrEqual(?bitscore, 0.9) "
+        "-> isSimilarHomology(?px, ?py)"
+    )
+
+
+AllDisjoint([Homology, Interaction, InteractionCharacteristics, Organism, Protein])
+protein_ontology.save(file="protein_homology_network.owl", format="rdfxml")
+
+
+if __name__ == "__main__":
+    from owlready2 import AllDifferent, sync_reasoner_pellet
+
+    # Define a simple example ontology with two organisms, two proteins, and their homology and interaction relationships.
+    with protein_ontology:
+        human = Organism("Human")
+        mouse = Organism("Mouse")
+
+        app_human = Protein("APP")
+        bace1_human = Protein("BACE1")
+        app_mouse = Protein("App")
+        bace1_mouse = Protein("Bace1")
+
+        app_homology = Homology("APP-App_Homology")
+        bace1_homology = Homology("BACE1-Bace1_Homology")
+
+        app_bace1_interaction_human = Interaction("APP-BACE1_Interaction")
+        app_bace1_interaction_mouse = Interaction("App-Bace1_Interaction")
+
+        app_bace1_characteristics_human = InteractionCharacteristics(
+            "APP-BACE1_Interaction_Characteristics"
+        )
+        app_bace1_characteristics_mouse = InteractionCharacteristics(
+            "App-Bace1_Interaction_Characteristics"
+        )
+
+        app_human.hostedBy = human
+        app_human.inHomology = [app_homology]
+        app_human.inInteraction = [app_bace1_interaction_human]
+
+        bace1_human.hostedBy = human
+        bace1_human.inHomology = [bace1_homology]
+        bace1_human.inInteraction = [app_bace1_interaction_human]
+
+        app_mouse.hostedBy = mouse
+        app_mouse.inHomology = [app_homology]
+        app_mouse.inInteraction = [app_bace1_interaction_mouse]
+
+        bace1_mouse.hostedBy = mouse
+        bace1_mouse.inHomology = [bace1_homology]
+        bace1_mouse.inInteraction = [app_bace1_interaction_mouse]
+
+        app_homology.Bitscore = XsdFloat(0.9)
+        bace1_homology.Bitscore = XsdFloat(0.9)
+
+        app_bace1_interaction_human.hasCharacteristics = [
+            app_bace1_characteristics_human
+        ]
+        app_bace1_interaction_mouse.hasCharacteristics = [
+            app_bace1_characteristics_mouse
+        ]
+
+        app_bace1_characteristics_human.InteractionType = "pos"
+        app_bace1_characteristics_human.ConfidenceScore = XsdFloat(0.50)
+        app_bace1_characteristics_mouse.InteractionType = "pos"
+        app_bace1_characteristics_mouse.ConfidenceScore = XsdFloat(0.95)
+
+    AllDifferent(list(protein_ontology.individuals()))
+
+    with protein_ontology:
+        sync_reasoner_pellet(
+            infer_property_values=True, infer_data_property_values=True
+        )
+
+        print("Inferred interactions:")
+        for protein in protein_ontology.search(type=Protein):
+            print(f"Protein: {protein.name}")
+            if protein.inferredInteraction:
+                print("     Inferred interactions: ", protein.inferredInteraction)
+            else:
+                print("     No inferred interactions.")
+
+            if protein.inconsistentInteraction:
+                print(
+                    "     Inconsistent interactions: ", protein.inconsistentInteraction
+                )
+
+            if protein.isSimilarHomology:
+                print("     Similar homology: ", protein.isSimilarHomology)
