@@ -2,7 +2,7 @@
 
 from typing import ClassVar
 
-from owlready2 import (  # type: ignore[import-untyped]
+from owlready2 import (
     AllDisjoint,
     AsymmetricProperty,
     ConstrainedDatatype,
@@ -150,7 +150,6 @@ with protein_ontology:
 
 
 AllDisjoint([Homology, Interaction, InteractionCharacteristics, Organism, Protein])
-protein_ontology.save(file="ppi_ontology_template.owl", format="rdfxml")
 
 
 if __name__ == "__main__":
@@ -158,6 +157,11 @@ if __name__ == "__main__":
 
     # Define a simple example ontology with two organisms, two proteins, and their homology and interaction relationships.
     with protein_ontology:
+        # First save the template ontology to a file before creating individuals.
+        protein_ontology.save(
+            file="./networks/ppi_ontology_template.owl", format="rdfxml"
+        )
+
         human = Organism("Human")
         mouse = Organism("Mouse")
 

@@ -1,0 +1,630 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xml:base="http://example.org/protein_homology_network.owl"
+         xmlns="http://example.org/protein_homology_network.owl#"
+         xmlns:swrl="http://www.w3.org/2003/11/swrl#">
+
+<owl:Ontology rdf:about="http://example.org/protein_homology_network.owl"/>
+
+<owl:ObjectProperty rdf:about="#hasHomologProtein">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#InverseFunctionalProperty"/>
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AsymmetricProperty"/>
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#IrreflexiveProperty"/>
+  <owl:inverseOf rdf:resource="#inHomology"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#involvesProtein">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#InverseFunctionalProperty"/>
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AsymmetricProperty"/>
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#IrreflexiveProperty"/>
+  <owl:inverseOf rdf:resource="#inInteraction"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hostsProtein">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#InverseFunctionalProperty"/>
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AsymmetricProperty"/>
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#IrreflexiveProperty"/>
+  <owl:inverseOf rdf:resource="#hostedBy"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#inHomology">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AsymmetricProperty"/>
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#IrreflexiveProperty"/>
+  <rdfs:domain rdf:resource="#Protein"/>
+  <rdfs:range rdf:resource="#Homology"/>
+  <owl:inverseOf rdf:resource="#hasHomologProtein"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#inInteraction">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AsymmetricProperty"/>
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#IrreflexiveProperty"/>
+  <rdfs:domain rdf:resource="#Protein"/>
+  <rdfs:range rdf:resource="#Interaction"/>
+  <owl:inverseOf rdf:resource="#involvesProtein"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasCharacteristics">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AsymmetricProperty"/>
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#IrreflexiveProperty"/>
+  <rdfs:domain rdf:resource="#Interaction"/>
+  <rdfs:range rdf:resource="#InteractionCharacteristics"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hostedBy">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AsymmetricProperty"/>
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#IrreflexiveProperty"/>
+  <rdfs:domain rdf:resource="#Protein"/>
+  <rdfs:range rdf:resource="#Organism"/>
+  <owl:inverseOf rdf:resource="#hostsProtein"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#inconsistentInteraction">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Protein"/>
+  <rdfs:range rdf:resource="#Protein"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#inferredInteraction">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#SymmetricProperty"/>
+  <rdfs:domain rdf:resource="#Protein"/>
+  <rdfs:range rdf:resource="#Protein"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#isSimilarHomology">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#SymmetricProperty"/>
+  <rdfs:domain rdf:resource="#Protein"/>
+  <rdfs:range rdf:resource="#Protein"/>
+</owl:ObjectProperty>
+
+<owl:DatatypeProperty rdf:about="#InteractionType">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#InteractionCharacteristics"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#ConfidenceScore">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#InteractionCharacteristics"/>
+  <rdfs:range>
+    <rdfs:Datatype>
+      <owl:onDatatype rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+      <owl:withRestrictions>
+        <rdf:Description>
+          <rdf:first>
+            <rdf:Description>
+              <xsd:maxInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">1.0</xsd:maxInclusive>
+            </rdf:Description>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <rdf:Description>
+                  <xsd:minInclusive rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.0</xsd:minInclusive>
+                </rdf:Description>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </owl:withRestrictions>
+    </rdfs:Datatype>
+  </rdfs:range>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#Bitscore">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+</owl:DatatypeProperty>
+
+<owl:Class rdf:about="#Homology">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Interaction">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+</owl:Class>
+
+<owl:Class rdf:about="#InteractionCharacteristics">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Organism">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Protein">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+</owl:Class>
+
+<swrl:Variable rdf:about="urn:swrl#py"/>
+
+<swrl:Variable rdf:about="urn:swrl#pyi"/>
+
+<swrl:Variable rdf:about="urn:swrl#iy"/>
+
+<swrl:Variable rdf:about="urn:swrl#cy"/>
+
+<swrl:Variable rdf:about="urn:swrl#confscore"/>
+
+<swrl:Variable rdf:about="urn:swrl#px"/>
+
+<swrl:Variable rdf:about="urn:swrl#pxi"/>
+
+<swrl:Variable rdf:about="urn:swrl#ix"/>
+
+<swrl:Variable rdf:about="urn:swrl#cx"/>
+
+<swrl:Variable rdf:about="urn:swrl#h"/>
+
+<swrl:Variable rdf:about="urn:swrl#bitscore"/>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#Homology"/>
+    <rdf:Description rdf:about="#Interaction"/>
+    <rdf:Description rdf:about="#InteractionCharacteristics"/>
+    <rdf:Description rdf:about="#Organism"/>
+    <rdf:Description rdf:about="#Protein"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Protein"/>
+          <swrl:argument1 rdf:resource="urn:swrl#px"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:ClassAtom>
+              <swrl:classPredicate rdf:resource="#Protein"/>
+              <swrl:argument1 rdf:resource="urn:swrl#py"/>
+            </swrl:ClassAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:DifferentIndividualsAtom>
+                  <swrl:argument1 rdf:resource="urn:swrl#px"/>
+                  <swrl:argument2 rdf:resource="urn:swrl#py"/>
+                </swrl:DifferentIndividualsAtom>
+              </rdf:first>
+              <rdf:rest>
+                <rdf:Description>
+                  <rdf:first>
+                    <swrl:ClassAtom>
+                      <swrl:classPredicate rdf:resource="#Homology"/>
+                      <swrl:argument1 rdf:resource="urn:swrl#h"/>
+                    </swrl:ClassAtom>
+                  </rdf:first>
+                  <rdf:rest>
+                    <rdf:Description>
+                      <rdf:first>
+                        <swrl:IndividualPropertyAtom>
+                          <swrl:propertyPredicate rdf:resource="#inHomology"/>
+                          <swrl:argument1 rdf:resource="urn:swrl#px"/>
+                          <swrl:argument2 rdf:resource="urn:swrl#h"/>
+                        </swrl:IndividualPropertyAtom>
+                      </rdf:first>
+                      <rdf:rest>
+                        <rdf:Description>
+                          <rdf:first>
+                            <swrl:IndividualPropertyAtom>
+                              <swrl:propertyPredicate rdf:resource="#inHomology"/>
+                              <swrl:argument1 rdf:resource="urn:swrl#py"/>
+                              <swrl:argument2 rdf:resource="urn:swrl#h"/>
+                            </swrl:IndividualPropertyAtom>
+                          </rdf:first>
+                          <rdf:rest>
+                            <rdf:Description>
+                              <rdf:first>
+                                <swrl:DatavaluedPropertyAtom>
+                                  <swrl:propertyPredicate rdf:resource="#Bitscore"/>
+                                  <swrl:argument1 rdf:resource="urn:swrl#h"/>
+                                  <swrl:argument2 rdf:resource="urn:swrl#bitscore"/>
+                                </swrl:DatavaluedPropertyAtom>
+                              </rdf:first>
+                              <rdf:rest>
+                                <rdf:Description>
+                                  <rdf:first>
+                                    <swrl:BuiltinAtom>
+                                      <swrl:builtin rdf:resource="http://www.w3.org/2003/11/swrlb#greaterThanOrEqual"/>
+                                      <swrl:arguments>
+                                        <rdf:Description>
+                                          <rdf:first rdf:resource="urn:swrl#bitscore"/>
+                                          <rdf:rest>
+                                            <rdf:Description>
+                                              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                              <rdf:first rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.9</rdf:first>
+                                            </rdf:Description>
+                                          </rdf:rest>
+                                        </rdf:Description>
+                                      </swrl:arguments>
+                                    </swrl:BuiltinAtom>
+                                  </rdf:first>
+                                  <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                </rdf:Description>
+                              </rdf:rest>
+                            </rdf:Description>
+                          </rdf:rest>
+                        </rdf:Description>
+                      </rdf:rest>
+                    </rdf:Description>
+                  </rdf:rest>
+                </rdf:Description>
+              </rdf:rest>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#isSimilarHomology"/>
+          <swrl:argument1 rdf:resource="urn:swrl#px"/>
+          <swrl:argument2 rdf:resource="urn:swrl#py"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Protein"/>
+          <swrl:argument1 rdf:resource="urn:swrl#px"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:ClassAtom>
+              <swrl:classPredicate rdf:resource="#Protein"/>
+              <swrl:argument1 rdf:resource="urn:swrl#py"/>
+            </swrl:ClassAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:ClassAtom>
+                  <swrl:classPredicate rdf:resource="#Protein"/>
+                  <swrl:argument1 rdf:resource="urn:swrl#pxi"/>
+                </swrl:ClassAtom>
+              </rdf:first>
+              <rdf:rest>
+                <rdf:Description>
+                  <rdf:first>
+                    <swrl:ClassAtom>
+                      <swrl:classPredicate rdf:resource="#Protein"/>
+                      <swrl:argument1 rdf:resource="urn:swrl#pyi"/>
+                    </swrl:ClassAtom>
+                  </rdf:first>
+                  <rdf:rest>
+                    <rdf:Description>
+                      <rdf:first>
+                        <swrl:DifferentIndividualsAtom>
+                          <swrl:argument1 rdf:resource="urn:swrl#px"/>
+                          <swrl:argument2 rdf:resource="urn:swrl#py"/>
+                        </swrl:DifferentIndividualsAtom>
+                      </rdf:first>
+                      <rdf:rest>
+                        <rdf:Description>
+                          <rdf:first>
+                            <swrl:DifferentIndividualsAtom>
+                              <swrl:argument1 rdf:resource="urn:swrl#px"/>
+                              <swrl:argument2 rdf:resource="urn:swrl#pyi"/>
+                            </swrl:DifferentIndividualsAtom>
+                          </rdf:first>
+                          <rdf:rest>
+                            <rdf:Description>
+                              <rdf:first>
+                                <swrl:DifferentIndividualsAtom>
+                                  <swrl:argument1 rdf:resource="urn:swrl#pxi"/>
+                                  <swrl:argument2 rdf:resource="urn:swrl#py"/>
+                                </swrl:DifferentIndividualsAtom>
+                              </rdf:first>
+                              <rdf:rest>
+                                <rdf:Description>
+                                  <rdf:first>
+                                    <swrl:DifferentIndividualsAtom>
+                                      <swrl:argument1 rdf:resource="urn:swrl#px"/>
+                                      <swrl:argument2 rdf:resource="urn:swrl#pxi"/>
+                                    </swrl:DifferentIndividualsAtom>
+                                  </rdf:first>
+                                  <rdf:rest>
+                                    <rdf:Description>
+                                      <rdf:first>
+                                        <swrl:DifferentIndividualsAtom>
+                                          <swrl:argument1 rdf:resource="urn:swrl#pyi"/>
+                                          <swrl:argument2 rdf:resource="urn:swrl#py"/>
+                                        </swrl:DifferentIndividualsAtom>
+                                      </rdf:first>
+                                      <rdf:rest>
+                                        <rdf:Description>
+                                          <rdf:first>
+                                            <swrl:DifferentIndividualsAtom>
+                                              <swrl:argument1 rdf:resource="urn:swrl#pxi"/>
+                                              <swrl:argument2 rdf:resource="urn:swrl#pyi"/>
+                                            </swrl:DifferentIndividualsAtom>
+                                          </rdf:first>
+                                          <rdf:rest>
+                                            <rdf:Description>
+                                              <rdf:first>
+                                                <swrl:IndividualPropertyAtom>
+                                                  <swrl:propertyPredicate rdf:resource="#isSimilarHomology"/>
+                                                  <swrl:argument1 rdf:resource="urn:swrl#px"/>
+                                                  <swrl:argument2 rdf:resource="urn:swrl#py"/>
+                                                </swrl:IndividualPropertyAtom>
+                                              </rdf:first>
+                                              <rdf:rest>
+                                                <rdf:Description>
+                                                  <rdf:first>
+                                                    <swrl:IndividualPropertyAtom>
+                                                      <swrl:propertyPredicate rdf:resource="#isSimilarHomology"/>
+                                                      <swrl:argument1 rdf:resource="urn:swrl#pxi"/>
+                                                      <swrl:argument2 rdf:resource="urn:swrl#pyi"/>
+                                                    </swrl:IndividualPropertyAtom>
+                                                  </rdf:first>
+                                                  <rdf:rest>
+                                                    <rdf:Description>
+                                                      <rdf:first>
+                                                        <swrl:ClassAtom>
+                                                          <swrl:classPredicate rdf:resource="#Interaction"/>
+                                                          <swrl:argument1 rdf:resource="urn:swrl#ix"/>
+                                                        </swrl:ClassAtom>
+                                                      </rdf:first>
+                                                      <rdf:rest>
+                                                        <rdf:Description>
+                                                          <rdf:first>
+                                                            <swrl:IndividualPropertyAtom>
+                                                              <swrl:propertyPredicate rdf:resource="#inInteraction"/>
+                                                              <swrl:argument1 rdf:resource="urn:swrl#px"/>
+                                                              <swrl:argument2 rdf:resource="urn:swrl#ix"/>
+                                                            </swrl:IndividualPropertyAtom>
+                                                          </rdf:first>
+                                                          <rdf:rest>
+                                                            <rdf:Description>
+                                                              <rdf:first>
+                                                                <swrl:IndividualPropertyAtom>
+                                                                  <swrl:propertyPredicate rdf:resource="#inInteraction"/>
+                                                                  <swrl:argument1 rdf:resource="urn:swrl#pxi"/>
+                                                                  <swrl:argument2 rdf:resource="urn:swrl#ix"/>
+                                                                </swrl:IndividualPropertyAtom>
+                                                              </rdf:first>
+                                                              <rdf:rest>
+                                                                <rdf:Description>
+                                                                  <rdf:first>
+                                                                    <swrl:IndividualPropertyAtom>
+                                                                      <swrl:propertyPredicate rdf:resource="#hasCharacteristics"/>
+                                                                      <swrl:argument1 rdf:resource="urn:swrl#ix"/>
+                                                                      <swrl:argument2 rdf:resource="urn:swrl#cx"/>
+                                                                    </swrl:IndividualPropertyAtom>
+                                                                  </rdf:first>
+                                                                  <rdf:rest>
+                                                                    <rdf:Description>
+                                                                      <rdf:first>
+                                                                        <swrl:DatavaluedPropertyAtom>
+                                                                          <swrl:propertyPredicate rdf:resource="#ConfidenceScore"/>
+                                                                          <swrl:argument1 rdf:resource="urn:swrl#cx"/>
+                                                                          <swrl:argument2 rdf:resource="urn:swrl#confscore"/>
+                                                                        </swrl:DatavaluedPropertyAtom>
+                                                                      </rdf:first>
+                                                                      <rdf:rest>
+                                                                        <rdf:Description>
+                                                                          <rdf:first>
+                                                                            <swrl:BuiltinAtom>
+                                                                              <swrl:builtin rdf:resource="http://www.w3.org/2003/11/swrlb#greaterThanOrEqual"/>
+                                                                              <swrl:arguments>
+                                                                                <rdf:Description>
+                                                                                  <rdf:first rdf:resource="urn:swrl#confscore"/>
+                                                                                  <rdf:rest>
+                                                                                    <rdf:Description>
+                                                                                      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                                                                      <rdf:first rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.9</rdf:first>
+                                                                                    </rdf:Description>
+                                                                                  </rdf:rest>
+                                                                                </rdf:Description>
+                                                                              </swrl:arguments>
+                                                                            </swrl:BuiltinAtom>
+                                                                          </rdf:first>
+                                                                          <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                                                        </rdf:Description>
+                                                                      </rdf:rest>
+                                                                    </rdf:Description>
+                                                                  </rdf:rest>
+                                                                </rdf:Description>
+                                                              </rdf:rest>
+                                                            </rdf:Description>
+                                                          </rdf:rest>
+                                                        </rdf:Description>
+                                                      </rdf:rest>
+                                                    </rdf:Description>
+                                                  </rdf:rest>
+                                                </rdf:Description>
+                                              </rdf:rest>
+                                            </rdf:Description>
+                                          </rdf:rest>
+                                        </rdf:Description>
+                                      </rdf:rest>
+                                    </rdf:Description>
+                                  </rdf:rest>
+                                </rdf:Description>
+                              </rdf:rest>
+                            </rdf:Description>
+                          </rdf:rest>
+                        </rdf:Description>
+                      </rdf:rest>
+                    </rdf:Description>
+                  </rdf:rest>
+                </rdf:Description>
+              </rdf:rest>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#inferredInteraction"/>
+          <swrl:argument1 rdf:resource="urn:swrl#py"/>
+          <swrl:argument2 rdf:resource="urn:swrl#pyi"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:classPredicate rdf:resource="#Protein"/>
+          <swrl:argument1 rdf:resource="urn:swrl#py"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first>
+            <swrl:ClassAtom>
+              <swrl:classPredicate rdf:resource="#Protein"/>
+              <swrl:argument1 rdf:resource="urn:swrl#pyi"/>
+            </swrl:ClassAtom>
+          </rdf:first>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first>
+                <swrl:DifferentIndividualsAtom>
+                  <swrl:argument1 rdf:resource="urn:swrl#py"/>
+                  <swrl:argument2 rdf:resource="urn:swrl#pyi"/>
+                </swrl:DifferentIndividualsAtom>
+              </rdf:first>
+              <rdf:rest>
+                <rdf:Description>
+                  <rdf:first>
+                    <swrl:IndividualPropertyAtom>
+                      <swrl:propertyPredicate rdf:resource="#inferredInteraction"/>
+                      <swrl:argument1 rdf:resource="urn:swrl#py"/>
+                      <swrl:argument2 rdf:resource="urn:swrl#pyi"/>
+                    </swrl:IndividualPropertyAtom>
+                  </rdf:first>
+                  <rdf:rest>
+                    <rdf:Description>
+                      <rdf:first>
+                        <swrl:ClassAtom>
+                          <swrl:classPredicate rdf:resource="#Interaction"/>
+                          <swrl:argument1 rdf:resource="urn:swrl#iy"/>
+                        </swrl:ClassAtom>
+                      </rdf:first>
+                      <rdf:rest>
+                        <rdf:Description>
+                          <rdf:first>
+                            <swrl:IndividualPropertyAtom>
+                              <swrl:propertyPredicate rdf:resource="#inInteraction"/>
+                              <swrl:argument1 rdf:resource="urn:swrl#py"/>
+                              <swrl:argument2 rdf:resource="urn:swrl#iy"/>
+                            </swrl:IndividualPropertyAtom>
+                          </rdf:first>
+                          <rdf:rest>
+                            <rdf:Description>
+                              <rdf:first>
+                                <swrl:IndividualPropertyAtom>
+                                  <swrl:propertyPredicate rdf:resource="#inInteraction"/>
+                                  <swrl:argument1 rdf:resource="urn:swrl#pyi"/>
+                                  <swrl:argument2 rdf:resource="urn:swrl#iy"/>
+                                </swrl:IndividualPropertyAtom>
+                              </rdf:first>
+                              <rdf:rest>
+                                <rdf:Description>
+                                  <rdf:first>
+                                    <swrl:IndividualPropertyAtom>
+                                      <swrl:propertyPredicate rdf:resource="#hasCharacteristics"/>
+                                      <swrl:argument1 rdf:resource="urn:swrl#iy"/>
+                                      <swrl:argument2 rdf:resource="urn:swrl#cy"/>
+                                    </swrl:IndividualPropertyAtom>
+                                  </rdf:first>
+                                  <rdf:rest>
+                                    <rdf:Description>
+                                      <rdf:first>
+                                        <swrl:DatavaluedPropertyAtom>
+                                          <swrl:propertyPredicate rdf:resource="#ConfidenceScore"/>
+                                          <swrl:argument1 rdf:resource="urn:swrl#cy"/>
+                                          <swrl:argument2 rdf:resource="urn:swrl#confscore"/>
+                                        </swrl:DatavaluedPropertyAtom>
+                                      </rdf:first>
+                                      <rdf:rest>
+                                        <rdf:Description>
+                                          <rdf:first>
+                                            <swrl:BuiltinAtom>
+                                              <swrl:builtin rdf:resource="http://www.w3.org/2003/11/swrlb#lessThan"/>
+                                              <swrl:arguments>
+                                                <rdf:Description>
+                                                  <rdf:first rdf:resource="urn:swrl#confscore"/>
+                                                  <rdf:rest>
+                                                    <rdf:Description>
+                                                      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                                      <rdf:first rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">0.6</rdf:first>
+                                                    </rdf:Description>
+                                                  </rdf:rest>
+                                                </rdf:Description>
+                                              </swrl:arguments>
+                                            </swrl:BuiltinAtom>
+                                          </rdf:first>
+                                          <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                                        </rdf:Description>
+                                      </rdf:rest>
+                                    </rdf:Description>
+                                  </rdf:rest>
+                                </rdf:Description>
+                              </rdf:rest>
+                            </rdf:Description>
+                          </rdf:rest>
+                        </rdf:Description>
+                      </rdf:rest>
+                    </rdf:Description>
+                  </rdf:rest>
+                </rdf:Description>
+              </rdf:rest>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </swrl:body>
+  <swrl:head>
+    <rdf:Description>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:propertyPredicate rdf:resource="#inconsistentInteraction"/>
+          <swrl:argument1 rdf:resource="urn:swrl#py"/>
+          <swrl:argument2 rdf:resource="urn:swrl#pyi"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </rdf:Description>
+  </swrl:head>
+</swrl:Imp>
+
+
+</rdf:RDF>

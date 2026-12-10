@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=64", "setuptools_scm[tool]>=7"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "interologdiscovery"
+version = "0.0.1"
+description = ""
+keywords = [""]
+readme = "README.rst"
+authors = [{ name="Oytun Demirbilek", email="oytun1996@gmail.com" }]
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+classifiers = [
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Semantic Web Technologies",
+    "Typing :: Typed"
+]
+
+dependencies = [
+    "rdflib",
+    "owlready2",
+    "pandas",
+    "sparqlwrapper"
+]
+
+[project.scripts]
+interologdiscovery = "interologdiscovery.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["interologdiscovery*", "data*", "networks*"]
+namespaces = false
