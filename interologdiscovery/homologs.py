@@ -7,7 +7,8 @@ def find_orthologs(
     source_species_id: str, target_species_id: str, protein_ids: list[str]
 ) -> pd.DataFrame:
     values = " ".join(f"uniprot:{pid}" for pid in protein_ids)
-    orthodb_sparql_query = """
+    orthodb_sparql_query = (
+        """
     PREFIX odb:        <http://purl.orthodb.org/>
     PREFIX uniprot: <http://purl.uniprot.org/uniprot/>
     PREFIX up:      <http://purl.uniprot.org/core/>
@@ -19,12 +20,16 @@ def find_orthologs(
     WHERE {
     # UniProt IDs
     
-    """ + f"""VALUES ?source_protein {{ {values} }}""" + """
+    """
+        + f"""VALUES ?source_protein {{ {values} }}"""
+        + """
 
     # get source gene for each UniProt ID
     ?source_gene odb:xref [ odb:xrefResource ?source_protein ] .
     ?source_gene a odb:Gene .
-    ?source_gene up:organism odborg:""" + f"""{source_species_id}""" + """ .
+    ?source_gene up:organism odborg:"""
+        + f"""{source_species_id}"""
+        + """ .
     ?source_gene odb:name ?source_gene_name .
 
     # its orthologous group at the first common ancestor
@@ -35,7 +40,9 @@ def find_orthologs(
 
     # members of that group, kept only if from target
     ?og odb:hasMember ?target_gene .
-    ?target_gene up:organism odborg:""" + f"""{target_species_id}""" + """ .
+    ?target_gene up:organism odborg:"""
+        + f"""{target_species_id}"""
+        + """ .
     ?target_gene odb:name ?target_gene_name .
     ?target_gene odb:xref [ odb:xrefResource ?target_protein ] .
     ?target_protein a odb:Uniprot .
@@ -43,6 +50,7 @@ def find_orthologs(
       ?target_protein up:reviewed true .
     }
     }"""
+    )
 
     print(orthodb_sparql_query)
 

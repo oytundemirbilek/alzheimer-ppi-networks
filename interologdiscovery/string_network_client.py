@@ -33,11 +33,34 @@ class StringNetworkClient:
         response.raise_for_status()
         return pd.read_csv(io.StringIO(response.text), sep="\t")
 
+    def partner_network(
+        self,
+        central_network: pd.DataFrame,
+        taxon_id: int,
+        minimum_score: int = 400,
+    ) -> pd.DataFrame:
+        protein_identifiers = central_network["stringId_A"].tolist()
+        identifiers_str = "\r".join(protein_identifiers)
+        response = requests.post(
+            f"{self.API_URL}/network",
+            data={
+                "identifiers": identifiers_str,
+                "species": taxon_id,
+                "required_score": minimum_score,
+                "network_flavor": "typed",
+                "caller_identity": self.caller_identity,
+            },
+        )
+        response.raise_for_status()
+        return pd.read_csv(io.StringIO(response.text), sep="\t")
+
 
 if __name__ == "__main__":
-    network = StringNetworkClient(
-        "oytun.demirbilek@bogazici.edu.tr"
-    ).interaction_network("APP", 10090, partner_limit=5000)
-    print(network)
-    print(network.columns)
-    network.to_csv("./data/mouse_app_network.csv", index=False)
+    cli = StringNetworkClient("oytun.demirbilek@bogazici.edu.tr")
+    central_network = cli.interaction_network("APP", 9606, partner_limit=50)
+    print(central_network)
+    print(central_network.columns)
+    full_network = cli.partner_network(central_network, 9606)
+    print(full_network)
+    print(full_network.columns)
+    full_network.to_csv("./data/human_app_network_mini.csv", index=False)

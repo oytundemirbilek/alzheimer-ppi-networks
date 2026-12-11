@@ -2,7 +2,7 @@
 
 from typing import ClassVar
 
-from owlready2 import (
+from owlready2 import (  # type: ignore[import-untyped]
     AllDisjoint,
     AsymmetricProperty,
     ConstrainedDatatype,
@@ -68,7 +68,6 @@ with protein_ontology:
 
     class involvesProtein(
         ObjectProperty,
-        InverseFunctionalProperty,
         AsymmetricProperty,
         IrreflexiveProperty,
     ):
@@ -106,11 +105,11 @@ with protein_ontology:
     # ----------------------------------------
     # Inferred properties with additional rules for reasoner
     # ----------------------------------------
-    class inconsistentInteraction(ObjectProperty, FunctionalProperty):
+    class inconsistentInteraction(ObjectProperty):
         domain: ClassVar = [Protein]
         range: ClassVar = [Protein]
 
-    class inferredInteraction(ObjectProperty, FunctionalProperty, SymmetricProperty):
+    class inferredInteraction(ObjectProperty, SymmetricProperty):
         domain: ClassVar = [Protein]
         range: ClassVar = [Protein]
 
@@ -218,7 +217,7 @@ if __name__ == "__main__":
 
     with protein_ontology:
         sync_reasoner_pellet(
-            infer_property_values=True, infer_data_property_values=True
+            infer_property_values=True, infer_data_property_values=True, debug=2
         )
 
         print("Inferred interactions:")
