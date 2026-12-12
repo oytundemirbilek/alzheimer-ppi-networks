@@ -1,3 +1,8 @@
+"""Module for the Interolog Discovery Web Application."""
+
+import tempfile
+import traceback
+from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -5,6 +10,7 @@ import streamlit as st
 from owlready2 import (  # type: ignore[import-untyped]
     Ontology,
     default_world,
+    destroy_entity,
     get_ontology,
     reasoning,
     sync_reasoner_pellet,
@@ -14,11 +20,35 @@ from interologdiscovery.convert_to_ontology import (
     create_individuals_from_homology_table,
     create_individuals_from_interaction_table,
 )
-from interologdiscovery.ontology import Protein
+from interologdiscovery.ontology import (
+    Homology,
+    Interaction,
+    InteractionCharacteristics,
+    Organism,
+    Protein,
+)
 from interologdiscovery.string_homology_client import StringHomologyClient
 from interologdiscovery.string_network_client import StringNetworkClient
 
 reasoning.JAVA_MEMORY = 8000
+
+APP_CREATED_CLASSES = (
+    Protein,
+    Interaction,
+    InteractionCharacteristics,
+    Homology,
+    Organism,
+)
+SESSION_RESULT_KEYS = (
+    "first_taxon_id",
+    "second_taxon_id",
+    "network_first",
+    "network_second",
+    "homology_first2second",
+    "homology_second2first",
+    "ontology",
+    "inference",
+)
 
 
 class InterologDiscoveryWebPage:
@@ -58,6 +88,7 @@ class InterologDiscoveryWebPage:
         return cls.organism_name_to_taxon_id(organism)
 
     def retrieve_network(self, organism: str, central_protein: str) -> pd.DataFrame:
+        """Get the protein interaction network for the given organism and protein."""
         taxon_id = self.to_taxon_id(organism)
         central_network = self.network_cli.interaction_network(
             central_protein, int(taxon_id), partner_limit=self.max_interactors
@@ -84,6 +115,7 @@ class InterologDiscoveryWebPage:
         from_organism: str,
         to_organism: str,
     ) -> pd.DataFrame:
+        """Get the homology information for the proteins in the given network from one organism to another."""
         from_taxon_id = self.to_taxon_id(from_organism)
         to_taxon_id = self.to_taxon_id(to_organism)
         string_ids_a = network_data["stringId_A"].tolist()
@@ -113,47 +145,55 @@ class InterologDiscoveryWebPage:
             self.first_organism,
         )
 
+    @staticmethod
+    def save_table_as_csv(session_key: str, table_directory: Path) -> str:
+        csv_path = table_directory / f"{session_key}.csv"
+        st.session_state[session_key].to_csv(csv_path, index=False)
+        return str(csv_path)
+
     def build_ontology(self) -> Ontology:
-        self.protein_ontology = create_individuals_from_interaction_table(
-            "./data/human_app_network_mini.csv", "9606", self.protein_ontology
-        )
-        self.protein_ontology = create_individuals_from_interaction_table(
-            "./data/mouse_app_network_mini.csv", "10090", self.protein_ontology
-        )
-        self.protein_ontology = create_individuals_from_homology_table(
-            "./data/human2mouse_homologs.csv", self.protein_ontology
-        )
-        self.protein_ontology = create_individuals_from_homology_table(
-            "./data/mouse2human_homologs.csv", self.protein_ontology
-        )
+        """Build the ontology from the retrieved networks and homology data."""
+        taxon_id_first = self.to_taxon_id(self.first_organism)
+        taxon_id_second = self.to_taxon_id(self.second_organism)
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            table_directory = Path(temporary_directory)
+            network_first_path = self.save_table_as_csv(
+                "network_first", table_directory
+            )
+            network_second_path = self.save_table_as_csv(
+                "network_second", table_directory
+            )
+            homology_first2second_path = self.save_table_as_csv(
+                "homology_first2second", table_directory
+            )
+            homology_second2first_path = self.save_table_as_csv(
+                "homology_second2first", table_directory
+            )
+            self.protein_ontology = create_individuals_from_interaction_table(
+                network_first_path, taxon_id_first, self.protein_ontology
+            )
+            self.protein_ontology = create_individuals_from_interaction_table(
+                network_second_path, taxon_id_second, self.protein_ontology
+            )
+            self.protein_ontology = create_individuals_from_homology_table(
+                homology_first2second_path, self.protein_ontology
+            )
+            self.protein_ontology = create_individuals_from_homology_table(
+                homology_second2first_path, self.protein_ontology
+            )
+        st.success("Ontology built successfully.")
         return self.protein_ontology
 
     def run_reasoner(self) -> Ontology:
+        """Execute the reasoning process on the ontology and return the inferred ontology."""
         with self.protein_ontology:
             sync_reasoner_pellet(
                 infer_property_values=True, infer_data_property_values=True, debug=2
             )
-
-            print("Inferred interactions:")
-            for protein in self.protein_ontology.search(type=Protein):
-                print(f"Protein: {protein.name}")
-                if protein.inferredInteraction:
-                    print("     Inferred interactions: ", protein.inferredInteraction)
-                else:
-                    print("     No inferred interactions.")
-
-                if protein.inconsistentInteraction:
-                    print(
-                        "     Inconsistent interactions: ",
-                        protein.inconsistentInteraction,
-                    )
-
-                if protein.isSimilarHomology:
-                    print("     Similar homology: ", protein.isSimilarHomology)
-
         return self.protein_ontology
 
     def render_inputs(self) -> None:
+        """Create input fields for the user to specify organisms, central proteins, and maximum interactors."""
         column1, column2, column3, column4 = st.columns(4, vertical_alignment="bottom")
         self.first_organism = column1.text_input(
             "First Organism Name or Taxonomy ID", width=300
@@ -195,44 +235,89 @@ class InterologDiscoveryWebPage:
             st.warning(f"Unknown task: {task_name}")
 
     def render_buttons(self) -> None:
-        button1, button2, button3 = st.columns(3)
+        """Create buttons for each task and handle their click events."""
+        button1, button2, button3, button4 = st.columns(4)
 
         if button1.button("Retrieve Network"):
-            self.save_results(task_name="retrieve_network")
+            try:
+                self.save_results(task_name="retrieve_network")
+            except Exception as e:
+                traceback.print_exc()
+                st.error(f"Retrieve network failed: {type(e).__name__}")
+            st.success("Network retrieved successfully.")
 
         if button2.button("Build Ontology"):
-            self.save_results(task_name="build_ontology")
+            try:
+                self.save_results(task_name="build_ontology")
+            except Exception as e:
+                traceback.print_exc()
+                st.error(f"Build ontology failed: {type(e).__name__}")
+            st.success("Ontology built successfully.")
 
         if button3.button("Run Reasoner"):
-            self.save_results(task_name="run_reasoner")
+            try:
+                self.save_results(task_name="run_reasoner")
+            except Exception as e:
+                traceback.print_exc()
+                st.error(f"Run reasoner failed: {type(e).__name__}")
+            st.success("Reasoner run successfully.")
+
+        if button4.button("Clear All"):
+            try:
+                self.clear_all()
+            except Exception as e:
+                traceback.print_exc()
+                st.error(f"Clear all failed: {type(e).__name__}")
+            st.success("All data cleared successfully.")
 
     def get_results(self) -> Any:
-        """?original_protein_a ?original_protein_b ?original_interaction ?original_score
-        ?homolog_protein_a ?homolog_protein_b ?homolog_interaction ?homolog_score"""
+        """Run the SPARQL query to get the results of the reasoning process."""
         with open("./networks/inconsistency_query.rq", "r") as query_file:
             inconsistency_query = query_file.read()
         rows = default_world.sparql(inconsistency_query)
         return rows
 
+    @staticmethod
+    def entity_label(entity: Any) -> str:
+        """Return the label of an entity if it has one, otherwise return its string representation."""
+        return entity.name if hasattr(entity, "name") else str(entity)
+
     def render_results(self) -> None:
+        """Show the results of the reasoning process in a user-friendly format."""
         st.divider()
         result_box_left, result_box_right = st.columns(2)
-        results = self.get_results()
+        results = list(self.get_results())
 
-        with result_box_right.container(border=True):
-            st.subheader("Original Protein Interactions")
-            for result_row in results:
-                st.write(
-                    f"({result_row['original_protein_a']}, {result_row['original_protein_b']})"
-                )
         with result_box_left.container(border=True):
-            st.subheader("Homolog Protein Interactions")
+            st.subheader(f"Original Protein Interactions - {self.first_organism}")
             for result_row in results:
+                name_first = self.entity_label(result_row[0])
+                name_second = self.entity_label(result_row[1])
                 st.write(
-                    f"({result_row['homolog_protein_a']}, {result_row['homolog_protein_b']})"
+                    f"{name_first} -> {name_second}\n{result_row[2]} with confidence score {result_row[3]}"
                 )
+        with result_box_right.container(border=True):
+            st.subheader(f"Homolog Protein Interactions - {self.second_organism}")
+            for result_row in results:
+                name_first = self.entity_label(result_row[4])
+                name_second = self.entity_label(result_row[5])
+                st.write(
+                    f"{name_first} -> {name_second}\n{result_row[6]} with confidence score {result_row[7]}"
+                )
+
+    def clear_all(self) -> None:
+        """Remove everything built so far, so the next network starts from the empty template."""
+        for all_different in list(self.protein_ontology.different_individuals()):
+            all_different.destroy()
+        for ontology_class in APP_CREATED_CLASSES:
+            for individual in list(ontology_class.instances()):
+                destroy_entity(individual)
+        for session_key in SESSION_RESULT_KEYS:
+            st.session_state.pop(session_key, None)
 
     def run(self) -> None:
+        """Start the Streamlit application."""
+        st.set_page_config(layout="wide")
         st.title(
             "Protein Interaction Discovery Through Ontological Reasoning of Interologs"
         )
