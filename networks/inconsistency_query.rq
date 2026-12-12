@@ -1,0 +1,22 @@
+PREFIX : <http://example.org/protein_homology_network.owl#>
+
+SELECT DISTINCT ?original_protein_a ?original_protein_b ?original_interaction ?original_score
+                ?homolog_protein_a ?homolog_protein_b ?homolog_interaction ?homolog_score
+
+WHERE {
+    ?homolog_protein_a :inconsistentInteraction ?homolog_protein_b .
+    ?homolog_protein_a :inInteraction ?homolog_interaction .
+    ?homolog_protein_b :inInteraction ?homolog_interaction .
+    ?homolog_interaction :hasCharacteristics ?homolog_characteristics .
+    ?homolog_characteristics :ConfidenceScore ?homolog_score .
+    FILTER(?homolog_score < 0.6)
+
+    ?original_protein_a :isSimilarHomology ?homolog_protein_a .
+    ?original_protein_b :isSimilarHomology ?homolog_protein_b .
+
+    ?original_protein_a :inInteraction ?original_interaction .
+    ?original_protein_b :inInteraction ?original_interaction .
+    ?original_interaction :hasCharacteristics ?original_characteristics .
+    ?original_characteristics :ConfidenceScore ?original_score .
+    FILTER(?original_score >= 0.9)
+}
