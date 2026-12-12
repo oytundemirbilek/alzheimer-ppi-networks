@@ -17,7 +17,6 @@
 </owl:ObjectProperty>
 
 <owl:ObjectProperty rdf:about="#involvesProtein">
-  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#InverseFunctionalProperty"/>
   <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#AsymmetricProperty"/>
   <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#IrreflexiveProperty"/>
   <owl:inverseOf rdf:resource="#inInteraction"/>
@@ -63,13 +62,11 @@
 </owl:ObjectProperty>
 
 <owl:ObjectProperty rdf:about="#inconsistentInteraction">
-  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
   <rdfs:domain rdf:resource="#Protein"/>
   <rdfs:range rdf:resource="#Protein"/>
 </owl:ObjectProperty>
 
 <owl:ObjectProperty rdf:about="#inferredInteraction">
-  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
   <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#SymmetricProperty"/>
   <rdfs:domain rdf:resource="#Protein"/>
   <rdfs:range rdf:resource="#Protein"/>
