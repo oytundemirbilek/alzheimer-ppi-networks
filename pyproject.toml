@@ -29,7 +29,8 @@ dependencies = [
     "rdflib",
     "owlready2",
     "pandas",
-    "sparqlwrapper"
+    "sparqlwrapper",
+    "streamlit",
 ]
 
 [project.scripts]
