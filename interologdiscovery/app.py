@@ -24,8 +24,8 @@ reasoning.JAVA_MEMORY = 8000
 class InterologDiscoveryWebPage:
 
     def __init__(self) -> None:
-        self.first_organism: str | int
-        self.second_organism: str | int
+        self.first_organism: str
+        self.second_organism: str
         self.central_protein_first: str
         self.central_protein_second: str
         self.max_interactors: int
@@ -36,12 +36,12 @@ class InterologDiscoveryWebPage:
         ).load()
 
     @staticmethod
-    def organism_name_to_taxon_id(organism_name: str) -> int:
+    def organism_name_to_taxon_id(organism_name: str) -> str:
         # This function should map organism names to their corresponding NCBI Taxon IDs.
         # For simplicity, we will use a hardcoded dictionary. In a real application, you might want to query a database or an API.
         organism_to_taxon = {
-            "Homo sapiens": 9606,
-            "Mus musculus": 10090,
+            "Homo sapiens": "9606",
+            "Mus musculus": "10090",
             # Add more organisms as needed
         }
         taxon_id = organism_to_taxon.get(organism_name, None)
@@ -49,17 +49,22 @@ class InterologDiscoveryWebPage:
             raise ValueError("Taxonomy ID could not be found.")
         return taxon_id
 
-    def retrieve_network(
-        self, organism: str | int, central_protein: str
-    ) -> pd.DataFrame:
-        if isinstance(organism, str):
-            organism = self.organism_name_to_taxon_id(organism)
+    @classmethod
+    def to_taxon_id(cls, organism: str) -> str:
+        """Return the taxonomy ID as a string, whether a name or an ID was typed."""
+        organism = organism.strip()
+        if organism.isdigit():
+            return organism
+        return cls.organism_name_to_taxon_id(organism)
+
+    def retrieve_network(self, organism: str, central_protein: str) -> pd.DataFrame:
+        taxon_id = self.to_taxon_id(organism)
         central_network = self.network_cli.interaction_network(
-            central_protein, organism, partner_limit=self.max_interactors
+            central_protein, int(taxon_id), partner_limit=self.max_interactors
         )
         print(central_network)
         print(central_network.columns)
-        full_network = self.network_cli.partner_network(central_network, organism)
+        full_network = self.network_cli.partner_network(central_network, int(taxon_id))
         print(full_network)
         print(full_network.columns)
         # full_network.to_csv("./data/human_app_network_mini.csv", index=False)
@@ -76,20 +81,18 @@ class InterologDiscoveryWebPage:
     def retrieve_homology(
         self,
         network_data: pd.DataFrame,
-        from_organism: str | int,
-        to_organism: str | int,
+        from_organism: str,
+        to_organism: str,
     ) -> pd.DataFrame:
-        if isinstance(from_organism, str):
-            from_organism = self.organism_name_to_taxon_id(from_organism)
-        if isinstance(to_organism, str):
-            to_organism = self.organism_name_to_taxon_id(to_organism)
+        from_taxon_id = self.to_taxon_id(from_organism)
+        to_taxon_id = self.to_taxon_id(to_organism)
         string_ids_a = network_data["stringId_A"].tolist()
         string_ids_b = network_data["stringId_B"].tolist()
         string_ids = list(set(string_ids_a + string_ids_b))
         # mapping = client.map_to_string_ids(human_uniprot_ids, taxon_id=9606)
         print(string_ids)
         homologs = self.homology_cli.best_homologs(
-            string_ids, from_organism, to_organism
+            string_ids, int(from_taxon_id), int(to_taxon_id)
         )
         print(homologs)
         print(homologs.columns)
